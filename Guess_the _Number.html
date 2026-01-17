@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Guess My Number</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #4c1d95, #020617 50%, #000000);
+      color: #e5e7eb;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .game-wrapper {
+      width: 100%;
+      max-width: 460px;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 8px;
+      font-size: 2.2rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 0.9rem;
+      color: #9ca3af;
+      margin-bottom: 18px;
+    }
+
+    .game-container {
+      background: rgba(15, 23, 42, 0.86);
+      backdrop-filter: blur(18px);
+      border-radius: 18px;
+      padding: 22px 22px 18px;
+      box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.7),
+        0 0 0 1px rgba(148, 163, 184, 0.15);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .glow-ring {
+      position: absolute;
+      inset: -40%;
+      background:
+        radial-gradient(circle at 0 0, rgba(96, 165, 250, 0.25), transparent 55%),
+        radial-gradient(circle at 100% 0, rgba(244, 114, 182, 0.25), transparent 55%);
+      opacity: 0.6;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .difficulty {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #9ca3af;
+      padding: 2px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+    }
+
+    .tag {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: #a5b4fc;
+    }
+
+    .secret-number {
+      font-size: 3rem;
+      font-weight: 800;
+      background: linear-gradient(to bottom right, #a855f7, #22c55e);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      padding: 6px 0;
+      text-align: center;
+      margin-bottom: 4px;
+      transition: transform 0.25s ease, filter 0.25s ease;
+    }
+
+    .secret-number.revealed {
+      transform: scale(1.08);
+      filter: drop-shadow(0 0 18px rgba(52, 211, 153, 0.75));
+    }
+
+    .range-text {
+      text-align: center;
+      font-size: 0.9rem;
+      color: #9ca3af;
+      margin-bottom: 16px;
+    }
+
+    .range-text span {
+      color: #e5e7eb;
+      font-weight: 600;
+    }
+
+    .input-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .input-wrapper {
+      position: relative;
+      flex: 1;
+    }
+
+    input[type="number"] {
+      width: 100%;
+      padding: 10px 13px 10px 34px;
+      font-size: 1rem;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.6);
+      background: rgba(15, 23, 42, 0.9);
+      color: #f9fafb;
+      outline: none;
+      transition: border 0.2s ease, box-shadow 0.2s ease, transform 0.08s ease;
+    }
+
+    input[type="number"]::placeholder {
+      color: #6b7280;
+    }
+
+    input[type="number"]:focus {
+      border-color: #a855f7;
+      box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.5), 0 0 18px rgba(168, 85, 247, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      font-size: 0.9rem;
+      color: #9ca3af;
+    }
+
+    button {
+      padding: 9px 15px;
+      font-size: 0.9rem;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.09s ease, box-shadow 0.15s ease, background 0.15s ease, filter 0.15s ease;
+      white-space: nowrap;
+    }
+
+    button span.icon {
+      font-size: 1rem;
+    }
+
+    #check-btn {
+      background: linear-gradient(to right, #22c55e, #16a34a);
+      color: #052e16;
+      box-shadow: 0 10px 18px rgba(34, 197, 94, 0.4);
+    }
+
+    #check-btn:hover {
+      transform: translateY(-1px) scale(1.02);
+      filter: brightness(1.05);
+    }
+
+    #check-btn:active {
+      transform: translateY(0) scale(0.98);
+      box-shadow: 0 5px 10px rgba(34, 197, 94, 0.5);
+    }
+
+    #again-btn {
+      background: rgba(30, 64, 175, 0.95);
+      color: #e5e7eb;
+      border: 1px solid rgba(129, 140, 248, 0.6);
+    }
+
+    #again-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.1);
+    }
+
+    #again-btn:active {
+      transform: translateY(0) scale(0.97);
+    }
+
+    .message {
+      font-size: 0.98rem;
+      min-height: 24px;
+      margin: 4px 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .message-emoji {
+      font-size: 1.2rem;
+    }
+
+    .score-board {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: #9ca3af;
+      margin-top: 4px;
+    }
+
+    .score-board span.value {
+      color: #e5e7eb;
+      font-weight: 600;
+    }
+
+    .progress-track {
+      position: relative;
+      height: 6px;
+      background: rgba(30, 41, 59, 0.9);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(to right, #22c55e, #eab308, #f97316, #ef4444);
+      transform-origin: left;
+      transform: scaleX(1);
+      transition: transform 0.2s ease-out;
+    }
+
+    .footer-hint {
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: #6b7280;
+      text-align: center;
+    }
+
+    .footer-hint span {
+      color: #a855f7;
+    }
+
+    .shake {
+      animation: shake 0.35s ease;
+    }
+
+    @keyframes shake {
+      0% { transform: translateX(0); }
+      20% { transform: translateX(-5px); }
+      40% { transform: translateX(4px); }
+      60% { transform: translateX(-3px); }
+      80% { transform: translateX(2px); }
+      100% { transform: translateX(0); }
+    }
+
+    .pulse {
+      animation: pulse 0.6s ease;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <div class="game-wrapper">
+    <h1>Guess My Number</h1>
+   
+
+    <div class="game-container" id="game-card">
+      <div class="glow-ring"></div>
+
+      <div class="top-row">
+        <div class="difficulty">Range: 1 – 100</div>
+        <div class="tag">Live mode</div>
+      </div>
+
+      <div class="secret-number" id="secret-number">?</div>
+      <p class="range-text">
+        I’m thinking of a number between <span>1</span> and <span>100</span>.  
+        Can you find it in <span>10</span> tries?
+      </p>
+
+      <div class="input-area">
+        <div class="input-wrapper">
+          <span class="input-icon">#</span>
+          <input
+            type="number"
+            id="guess-input"
+            min="1"
+            max="100"
+            placeholder="Type your guess..."
+          />
+        </div>
+        <button id="check-btn">
+          <span class="icon">🎯</span>
+          Check
+        </button>
+        <button id="again-btn">
+          <span class="icon">🔁</span>
+          Reset
+        </button>
+      </div>
+
+      <p class="message" id="message">
+        <span class="message-emoji" id="message-emoji">💡</span>
+        <span id="message-text">Start guessing to begin the game!</span>
+      </p>
+
+      <div class="score-board">
+        <div>
+          Score:
+          <span class="value" id="score">10</span>
+        </div>
+        <div>
+          Highscore:
+          <span class="value" id="highscore">0</span>
+        </div>
+        <div>
+          Attempts:
+          <span class="value" id="attempts">0</span>/10
+        </div>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+
+      <p class="footer-hint">
+        Press <span>Enter</span> to check faster ⚡
+      </p>
+    </div>
+  </div>
+
+  <script>
+    let secretNumber = Math.trunc(Math.random() * 100) + 1;
+    let score = 10;
+    let highscore = 0;
+    let attempts = 0;
+
+    const guessInput = document.getElementById("guess-input");
+    const checkBtn = document.getElementById("check-btn");
+    const againBtn = document.getElementById("again-btn");
+    const messageText = document.getElementById("message-text");
+    const messageEmoji = document.getElementById("message-emoji");
+    const scoreEl = document.getElementById("score");
+    const highscoreEl = document.getElementById("highscore");
+    const attemptsEl = document.getElementById("attempts");
+    const secretNumberEl = document.getElementById("secret-number");
+    const progressBar = document.getElementById("progress-bar");
+    const gameCard = document.getElementById("game-card");
+
+    function setMessage(emoji, text) {
+      messageEmoji.textContent = emoji;
+      messageText.textContent = text;
+    }
+
+    function updateProgress() {
+      const ratio = score / 10;
+      progressBar.style.transform = "scaleX(" + Math.max(ratio, 0) + ")";
+    }
+
+    function resetAnimations() {
+      gameCard.classList.remove("shake");
+      secretNumberEl.classList.remove("pulse");
+      secretNumberEl.classList.remove("revealed");
+      guessInput.classList.remove("shake");
+    }
+
+    function resetGame() {
+      secretNumber = Math.trunc(Math.random() * 100) + 1;
+      score = 10;
+      attempts = 0;
+      scoreEl.textContent = score;
+      attemptsEl.textContent = attempts;
+      secretNumberEl.textContent = "?";
+      guessInput.value = "";
+      updateProgress();
+      resetAnimations();
+      setMessage("💡", "Start guessing to begin the game!");
+      document.body.style.background = "radial-gradient(circle at top, #4c1d95, #020617 50%, #000000)";
+    }
+
+    function handleGuess() {
+      const guess = Number(guessInput.value);
+
+      resetAnimations();
+
+      if (!guess) {
+        setMessage("⛔", "Please type a number first.");
+        gameCard.classList.add("shake");
+        guessInput.classList.add("shake");
+        return;
+      }
+
+      if (guess < 1 || guess > 100) {
+        setMessage("⚠️", "Number must be between 1 and 100.");
+        gameCard.classList.add("shake");
+        guessInput.classList.add("shake");
+        return;
+      }
+
+      if (score <= 0) {
+        setMessage("💥", "Game over! Hit Reset to try again.");
+        gameCard.classList.add("shake");
+        return;
+      }
+
+      attempts++;
+      attemptsEl.textContent = attempts;
+
+      if (guess === secretNumber) {
+        setMessage("🎉", "Perfect! You nailed the number!");
+        secretNumberEl.textContent = secretNumber;
+        secretNumberEl.classList.add("revealed", "pulse");
+        document.body.style.background =
+          "radial-gradient(circle at top, #22c55e, #14532d 55%, #000000)";
+
+        if (score > highscore) {
+          highscore = score;
+          highscoreEl.textContent = highscore;
+        }
+      } else {
+        if (score > 1) {
+          score--;
+          scoreEl.textContent = score;
+          updateProgress();
+          const diff = Math.abs(guess - secretNumber);
+
+          if (diff <= 3) {
+            setMessage(guess > secretNumber ? "🔥" : "🔥", "Super close! Just a bit " + (guess > secretNumber ? "lower." : "higher."));
+          } else if (diff <= 10) {
+            setMessage(guess > secretNumber ? "📈" : "📉", "Close! Try " + (guess > secretNumber ? "smaller." : "bigger."));
+          } else {
+            setMessage(guess > secretNumber ? "🧊" : "🧊", "Way off! Go much " + (guess > secretNumber ? "lower." : "higher."));
+          }
+
+          guessInput.classList.add("shake");
+        } else {
+          score = 0;
+          scoreEl.textContent = score;
+          updateProgress();
+          secretNumberEl.textContent = secretNumber;
+          setMessage("💥", "You’re out of tries. Reset and go again!");
+          document.body.style.background =
+            "radial-gradient(circle at top, #7f1d1d, #111827 55%, #000000)";
+          gameCard.classList.add("shake");
+        }
+      }
+
+      guessInput.select();
+    }
+
+    checkBtn.addEventListener("click", handleGuess);
+    againBtn.addEventListener("click", resetGame);
+
+    guessInput.addEventListener("keyup", function (e) {
+      if (e.key === "Enter") {
+        handleGuess();
+      }
+    });
+
+    updateProgress();
+  </script>
+</body>
+</html>
